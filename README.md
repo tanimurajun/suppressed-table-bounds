@@ -8,9 +8,8 @@ This project calculates bounds for common measures of inequality and dispersion.
 
 - The table contains published counts, suppressed counts, and a published total equal to the sum of both sets of counts.
 - Each suppressed count is a positive integer. Published zeros remain zero.
+- The table may use "secondary suppression". When only one count falls below the reporting threshold, the next smallest count is also suppressed to prevent the small count from being recovered from the published total.
 - The table must contain at least one published count. Some NDB Open Data tables publish only the total and suppress every component count. Those tables are outside the supported input scope.
-
-**Secondary suppression.** A data provider may withhold additional counts at or above the reporting threshold so that small counts cannot be recovered from the total. A suppression marker alone does not establish an upper limit for the cell. The calculation allows every positive integer count consistent with the published total. Applying additional constraints from the provider's rules can yield narrower bounds. [Example of secondary suppression](https://www.census.gov/programs-surveys/mops-hp/technical-documentation/methodology.html)
 
 ## Algorithm
 
