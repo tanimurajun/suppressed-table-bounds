@@ -1,0 +1,263 @@
+diff --git a/docs/source/api.rst b/docs/source/api.rst
+index 0aa6afe..5aede06 100644
+--- a/docs/source/api.rst
++++ b/docs/source/api.rst
+@@ -22,6 +22,7 @@ Gini Inequality Measures
+    :toctree: generated/
+ 
+     gini.Gini
++    gini.GiniBounds
+     gini.Gini_Spatial
+ 
+ Palma Ratio
+diff --git a/inequality/__init__.py b/inequality/__init__.py
+index bc4ce54..e11966b 100644
+--- a/inequality/__init__.py
++++ b/inequality/__init__.py
+@@ -9,7 +9,7 @@ from importlib.metadata import PackageNotFoundError, version
+ 
+ from . import atkinson, gini, palma, pen, polarization, schutz, theil, wolfson
+ from .atkinson import Atkinson
+-from .gini import Gini, Gini_Spatial
++from .gini import Gini, Gini_Spatial, GiniBounds
+ from .polarization import S
+ from .schutz import Schutz
+ from .theil import Theil, TheilD, TheilDSim
+@@ -27,6 +27,7 @@ __all__ = [
+     # measure classes (GL#38)
+     "Atkinson",
+     "Gini",
++    "GiniBounds",
+     "Gini_Spatial",
+     "S",
+     "Schutz",
+diff --git a/inequality/gini.py b/inequality/gini.py
+index d1fe02d..4159bbf 100644
+--- a/inequality/gini.py
++++ b/inequality/gini.py
+@@ -4,14 +4,18 @@ Gini based Inequality Metrics
+ 
+ __author__ = "Sergio J. Rey <srey@asu.edu> "
+ 
++import math
+ import warnings
++from itertools import combinations, pairwise
++from numbers import Integral, Real
+ 
+ import numpy
++import pandas
+ from scipy.stats import norm
+ 
+ from .utils import _resolve_array
+ 
+-__all__ = ["Gini", "Gini_Spatial"]
++__all__ = ["Gini", "GiniBounds", "Gini_Spatial"]
+ 
+ 
+ def _gini(x):
+@@ -76,6 +80,127 @@ class Gini:
+         self.g = _gini(x)
+ 
+ 
++def _is_count(value):
++    if isinstance(value, (bool, numpy.bool_)):
++        return False
++    if isinstance(value, Integral):
++        return value >= 0
++    return (
++        isinstance(value, Real)
++        and math.isfinite(value)
++        and value >= 0
++        and value == int(value)
++    )
++
++
++class GiniBounds:
++    """Sharp bounds for the Gini coefficient of rates with suppressed counts.
++
++    Parameters
++    ----------
++    x : list, numpy.array, pandas.Series, or pandas.DataFrame
++        One nonnegative integer count per region. Use a missing value in each
++        suppressed position.
++    column : str, optional
++        Column holding the counts when x is a DataFrame.
++    population : array-like or str
++        Positive denominator for each region, in row order. A string selects
++        a column when x is a DataFrame.
++    total : int
++        Positive published total for the same regions and reporting period.
++    suppressed : array-like of bool or str
++        True for suppressed cells. A string selects a boolean column when x is
++        a DataFrame. Other missing counts are invalid.
++
++    Attributes
++    ----------
++    lower, upper : float
++        Minimum and maximum Gini across possible cases.
++    n_allocations : int
++        Number of possible cases.
++
++    Notes
++    -----
++    Counts must add up to the published total and every suppressed count must
++    be positive. At least one cell must have a published count. Each region
++    has equal weight in the Gini of its per-capita rates. Each possible case
++    gives a Gini value. The calculation stops before enumeration if there are
++    more than 5 million cases.
++
++    Examples
++    --------
++    >>> result = GiniBounds(
++    ...     [10, 8, 12, 9, None, None],
++    ...     population=[100000, 100000, 100000, 100000, 25000, 50000],
++    ...     total=44,
++    ...     suppressed=[False, False, False, False, True, True],
++    ... )
++    >>> result.n_allocations
++    4
++    >>> round(result.lower, 3), round(result.upper, 3)
++    (0.116, 0.243)
++    """
++
++    def __init__(self, x, column=None, *, population, total, suppressed):
++        counts = _resolve_array(x, column)
++        if isinstance(population, str):
++            population = _resolve_array(x, population)
++        if isinstance(suppressed, str):
++            suppressed = _resolve_array(x, suppressed)
++        population = numpy.asarray(population, dtype=float)
++        suppressed = numpy.asarray(suppressed)
++
++        if counts.ndim != 1 or counts.size == 0:
++            raise ValueError("Counts must be a nonempty one-dimensional vector.")
++        if population.shape != counts.shape or suppressed.shape != counts.shape:
++            raise ValueError("Counts, population, and suppression must align by row.")
++        if suppressed.dtype.kind != "b":
++            raise ValueError("The suppression mask must contain only booleans.")
++        if numpy.all(suppressed):
++            raise ValueError("At least one cell must have a published count.")
++        if not numpy.all(numpy.isfinite(population) & (population > 0)):
++            raise ValueError("Population must contain only finite positive values.")
++        if not _is_count(total) or total == 0:
++            raise ValueError("The published total must be a positive integer.")
++        if not numpy.all(pandas.isna(counts[suppressed])):
++            raise ValueError("Suppressed positions must contain missing counts.")
++        observed = counts[~suppressed]
++        if not all(_is_count(value) for value in observed):
++            raise ValueError("Published counts must be nonnegative integers.")
++
++        remaining = int(total) - sum(int(value) for value in observed)
++        n_suppressed = numpy.count_nonzero(suppressed)
++        rates = numpy.empty(counts.size)
++        rates[~suppressed] = observed.astype(float) / population[~suppressed]
++        if n_suppressed <= 1:
++            if n_suppressed == 0 and remaining != 0:
++                raise ValueError("Published counts do not sum to the published total.")
++            if n_suppressed == 1:
++                if remaining < 1:
++                    raise ValueError("The suppressed count must be positive.")
++                rates[suppressed] = remaining / population[suppressed]
++            self.n_allocations = 1
++            self.lower = self.upper = float(_gini(rates))
++            return
++
++        if remaining < n_suppressed:
++            raise ValueError(
++                "The remaining total cannot give every cell a positive count."
++            )
++        self.n_allocations = math.comb(remaining - 1, n_suppressed - 1)
++        if self.n_allocations > 5_000_000:
++            raise ValueError("More than 5 million cases are possible.")
++
++        self.lower, self.upper = float("inf"), float("-inf")
++        suppressed_population = population[suppressed]
++        for cuts in combinations(range(1, remaining), n_suppressed - 1):
++            case = [right - left for left, right in pairwise((0, *cuts, remaining))]
++            rates[suppressed] = case / suppressed_population
++            value = float(_gini(rates))
++            self.lower = min(self.lower, value)
++            self.upper = max(self.upper, value)
++
++
+ class Gini_Spatial:  # noqa N801
+     """
+     Spatial Gini coefficient.
+diff --git a/inequality/tests/test_gini_bounds.py b/inequality/tests/test_gini_bounds.py
+new file mode 100644
+index 0000000..5719b72
+--- /dev/null
++++ b/inequality/tests/test_gini_bounds.py
+@@ -0,0 +1,72 @@
++import numpy
++import pandas
++import pytest
++
++from inequality import GiniBounds
++from inequality.gini import Gini
++
++
++def test_gini_bounds_matches_every_possible_split():
++    counts = [10, 8, 12, 9, None, None]
++    population = [100000, 100000, 100000, 100000, 25000, 50000]
++    result = GiniBounds(
++        counts,
++        population=population,
++        total=44,
++        suppressed=[False, False, False, False, True, True],
++    )
++    expected = [
++        Gini(numpy.array([*counts[:4], e, 5 - e]) / population).g for e in range(1, 5)
++    ]
++    assert result.n_allocations == 4
++    assert result.lower == pytest.approx(min(expected))
++    assert result.upper == pytest.approx(max(expected))
++
++
++def test_gini_bounds_complete_counts_matches_gini_and_keeps_zero():
++    counts = [0, 8, 12]
++    population = [100, 100, 200]
++    result = GiniBounds(
++        counts, population=population, total=20, suppressed=[False, False, False]
++    )
++    expected = Gini(numpy.array(counts) / population).g
++    assert result.n_allocations == 1
++    assert result.lower == result.upper == expected
++
++
++def test_gini_bounds_dataframe_columns_and_single_suppressed_cell():
++    table = pandas.DataFrame(
++        {
++            "count": pandas.array([10, None, 8], dtype="Int64"),
++            "pop": [100, 50, 100],
++            "suppressed": [False, True, False],
++        }
++    )
++    result = GiniBounds(
++        table, column="count", population="pop", total=23, suppressed="suppressed"
++    )
++    assert result.n_allocations == 1
++    assert result.lower == result.upper == Gini([0.1, 0.1, 0.08]).g
++
++
++@pytest.mark.parametrize(
++    ("counts", "population", "total", "suppressed", "match"),
++    [
++        ([10, None], [100, 50], 9, [False, True], "must be positive"),
++        ([10, 2], [100, 50], 13, [False, False], "do not sum"),
++        ([10, None], [100, 50], 12, [False, False], "nonnegative integers"),
++        ([10, 2], [100, 50], 12, [False, True], "missing counts"),
++        ([10, None], [100, 0], 12, [False, True], "finite positive"),
++        ([10, None], [100], 12, [False, True], "align by row"),
++        ([10, None], [100, 50], 12, [0, 1], "booleans"),
++        ([1.5, None], [100, 50], 12, [False, True], "nonnegative integers"),
++        ([10, None, None], [100, 50, 50], 11, [False, True, True], "positive count"),
++        ([None, None], [100, 100], 4, [True, True], "published count"),
++        ([0] + [None] * 8, [100] * 9, 1000, [False] + [True] * 8, "5 million cases"),
++    ],
++)
++def test_gini_bounds_rejects_inconsistent_tables(
++    counts, population, total, suppressed, match
++):
++    with pytest.raises(ValueError, match=match):
++        GiniBounds(counts, population=population, total=total, suppressed=suppressed)
