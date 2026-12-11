@@ -17,6 +17,8 @@ This project calculates bounds for common measures of inequality and dispersion.
 2. List every case in which the suppressed counts are positive integers and add up to the remaining count.
 3. Evaluate the statistic on each completed table. The minimum and maximum over all cases are the bounds.
 
+Note that secondary suppression can hide counts at or above the reporting threshold. The calculation therefore uses only two constraints on the suppressed counts: they are positive integers and, together with the published counts, they add up to the published total.
+
 ## Example: Gini bounds
 
 Consider event counts for six fictional areas. In this example, positive counts of 5 or less are suppressed and zero counts are published.
