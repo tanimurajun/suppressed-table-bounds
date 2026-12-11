@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suppressed-table-bounds"
+version = "0.1.0"
+description = "Bounds for inequality and dispersion measures in tables with suppressed counts"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.6"]
+
+[tool.setuptools]
+py-modules = ["suppressed_table_bounds"]
