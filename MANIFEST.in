@@ -1,3 +1,0 @@
-include draw_metric_comparison.py test_rate_bounds.py
-recursive-include figures *.png *.py
-include upstream/gini-bounds.patch
