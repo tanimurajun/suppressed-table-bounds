@@ -2,7 +2,7 @@
 
 Public statistical tables may contain suppressed cells. When those cells affect a summary statistic, it can be useful to report the range of values consistent with the published data.
 
-This project calculates bounds for common measures of inequality and dispersion.
+This project calculates bounds for four measures of inequality and dispersion: the Gini coefficient, P90/P10, the coefficient of variation, and the upper-to-lower quintile ratio.
 
 ## Input assumptions
 
