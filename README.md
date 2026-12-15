@@ -41,7 +41,7 @@ The same cases can be evaluated with other measures (Figure 2).
 
 ## Installation
 
-With Python 3.10 or later, download the repository, open a terminal in the directory containing `pyproject.toml`, and run the following command. The dot tells `pip` to install the package from that directory.
+The package requires Python 3.10 or later and NumPy 1.22 or later. From the directory containing `pyproject.toml`, run the following command. Pip installs NumPy if needed. [Package requirements](pyproject.toml)
 
 ```sh
 python -m pip install .
@@ -80,11 +80,17 @@ result = allocation_bounds(
 result.bounds["count_range"]  # (0.0, 4.0)
 ```
 
-Both functions report the number of possible cases, the bounds for each statistic, and the number of cases for which each statistic is undefined. The [proposed PySAL extension (PR #128)](https://github.com/pysal/inequality/pull/128) provides a separate Gini-only interface.
+Both functions report the number of possible cases, the bounds for each statistic, and the number of cases for which each statistic is undefined.
 
 ## Related application and code
 
-We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. This repository provides a standalone implementation for public use and a proposed Gini extension prepared for submission to PySAL. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
+We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
+
+## Related software
+
+PySAL includes an `inequality` package for spatial and non-spatial inequality measures. A Gini-only interface for suppressed counts was proposed for that package. [PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality) · [Proposed extension (PR #128)](https://github.com/pysal/inequality/pull/128)
+
+Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Python Library of Spatial Analytical Methods. In M. M. Fischer & A. Getis (Eds.), *Handbook of Applied Spatial Analysis* (pp. 175–193). Springer. [Chapter DOI](https://doi.org/10.1007/978-3-642-03647-7_11)
 
 ## AI assistance
 
