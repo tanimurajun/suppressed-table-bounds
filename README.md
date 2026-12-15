@@ -88,7 +88,7 @@ We used this approach to describe the geographic distribution of health insuranc
 
 ## Related software
 
-PySAL includes an `inequality` package for spatial and non-spatial inequality measures. A Gini-only interface for suppressed counts was proposed for that package. [PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality) · [Proposed extension (PR #128)](https://github.com/pysal/inequality/pull/128)
+We thank the PySAL developers for the `inequality` package. Its [`Gini` implementation](https://pysal.org/inequality/stable/generated/inequality.gini.Gini.html) provides a reference for the Gini coefficient, which this package computes in batches using NumPy. A Gini-only interface for suppressed counts was proposed for `inequality`. [PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality) · [Proposed extension (PR #128)](https://github.com/pysal/inequality/pull/128)
 
 Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Python Library of Spatial Analytical Methods. In M. M. Fischer & A. Getis (Eds.), *Handbook of Applied Spatial Analysis* (pp. 175–193). Springer. [Chapter DOI](https://doi.org/10.1007/978-3-642-03647-7_11)
 
