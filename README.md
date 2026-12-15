@@ -80,7 +80,7 @@ result = allocation_bounds(
 result.bounds["count_range"]  # (0.0, 4.0)
 ```
 
-Both functions report the number of possible cases, the bounds for each statistic, and the number of cases for which each statistic is undefined. The [proposed PySAL extension (Draft PR #128)](https://github.com/pysal/inequality/pull/128) provides a separate Gini-only interface.
+Both functions report the number of possible cases, the bounds for each statistic, and the number of cases for which each statistic is undefined. The [proposed PySAL extension (PR #128)](https://github.com/pysal/inequality/pull/128) provides a separate Gini-only interface.
 
 ## Related application and code
 
