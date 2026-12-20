@@ -1,0 +1,68 @@
+name: Tests
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Verify release tag and artifact names
+        if: github.event_name == 'release'
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          if os.environ["GITHUB_REF_NAME"] != "v" + version:
+              raise SystemExit("Release tag must match v<project version>")
+          prefix = "suppressed_table_bounds-" + version
+          if {p.name for p in pathlib.Path("dist").iterdir()} != {
+              prefix + ".tar.gz", prefix + "-py3-none-any.whl"
+          }:
+              raise SystemExit("Unexpected distribution files")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        include:
+          - python: '3.10'
+            minimum: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist
+      - if: matrix.minimum
+        run: python -m pip install numpy==1.22.0
+      - run: python -m pip install dist/*.whl
+      - name: Test the installed package outside the source tree
+        run: |
+          python -m pip check
+          cp test_table_bounds.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          python -m unittest -v test_table_bounds
