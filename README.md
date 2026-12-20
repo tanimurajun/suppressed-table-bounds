@@ -1,5 +1,7 @@
 # Bounds for inequality metrics from tabular data with suppressed counts
 
+[![PyPI version](https://img.shields.io/pypi/v/suppressed-table-bounds)](https://pypi.org/project/suppressed-table-bounds/)
+
 Public statistical tables may contain suppressed cells. When those cells affect a summary statistic, it can be useful to report the range of values consistent with the published data.
 
 This project calculates bounds for four measures of inequality and dispersion: the Gini coefficient, P90/P10, the coefficient of variation, and the upper-to-lower quintile ratio.
@@ -43,7 +45,7 @@ The same cases can be evaluated with other measures (Figure 2).
 
 The package requires Python 3.10 or later and NumPy 1.22 or later. Pip installs NumPy if needed. [Package requirements](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/pyproject.toml)
 
-Once the package is available on PyPI, install it with
+Install the package from [PyPI](https://pypi.org/project/suppressed-table-bounds/) with the following command.
 
 ```sh
 python -m pip install suppressed-table-bounds
