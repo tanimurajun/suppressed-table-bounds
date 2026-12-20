@@ -82,13 +82,46 @@ result.bounds["count_range"]  # (0.0, 4.0)
 
 Both functions report the number of possible cases, the bounds for each statistic, and the number of cases for which each statistic is undefined.
 
+### Using PySAL’s Gini
+
+`rate_bounds` computes the Gini coefficient directly using NumPy. Users can also combine `allocation_bounds` with the established [`Gini`](https://pysal.org/inequality/stable/generated/inequality.gini.Gini.html) implementation in PySAL’s `inequality` package.
+
+```python
+import numpy as np
+from inequality.gini import Gini
+from suppressed_table_bounds import allocation_bounds
+
+population = np.array([100_000, 100_000, 100_000, 100_000, 25_000, 50_000])
+
+
+def evaluate_gini(tables):
+    rates = tables / population
+    return {"gini": [Gini(row).g for row in rates]}
+
+
+result = allocation_bounds(
+    [10, 8, 12, 9, None, None],
+    total=44,
+    suppressed=[False, False, False, False, True, True],
+    evaluate=evaluate_gini,
+)
+lower, upper = result.bounds["gini"]
+print(f"{lower:.3f} to {upper:.3f}")  # 0.116 to 0.243
+```
+
+Here, `allocation_bounds` passes the completed tables to `evaluate_gini`, which computes the regional rates for each table and passes them to PySAL’s `Gini`.
+
+The resulting bounds (0.116–0.243) agree with those obtained using `rate_bounds`.
+
 ## Related application and code
 
 We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
 
 ## Related software
 
-We thank the PySAL developers for the `inequality` package. Its [`Gini` implementation](https://pysal.org/inequality/stable/generated/inequality.gini.Gini.html) provides a reference for the Gini coefficient, which this package computes in batches using NumPy. A Gini-only interface for suppressed counts was proposed for `inequality`. [PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality) · [Proposed extension (PR #128)](https://github.com/pysal/inequality/pull/128)
+We thank the PySAL developers for the `inequality` package. Its implementation of the Gini coefficient served as a reference for this project.
+
+[PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality)
 
 Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Python Library of Spatial Analytical Methods. In M. M. Fischer & A. Getis (Eds.), *Handbook of Applied Spatial Analysis* (pp. 175–193). Springer. [Chapter DOI](https://doi.org/10.1007/978-3-642-03647-7_11)
 
