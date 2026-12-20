@@ -128,6 +128,50 @@ class RateBoundsTests(unittest.TestCase):
                 [None, None], population=[100, 100], total=4, suppressed=[True, True]
             )
 
+    def test_one_suppressed_count_can_exceed_the_threshold(self):
+        result = rate_bounds(
+            [10, None], population=[1, 2], total=30, suppressed=[False, True]
+        )
+        self.assertEqual(result.n_allocations, 1)
+        self.assertEqual(result.bounds["gini"], (0, 0))
+
+    def test_invalid_inputs(self):
+        for counts, mask, population in [
+            ([True, None], [False, True], [1, 2]),
+            ([1.5, None], [False, True], [1, 2]),
+            ([np.nan, None], [False, True], [1, 2]),
+            ([1, 0], [False, True], [1, 2]),
+            ([1, None], [0, 1], [1, 2]),
+            ([1, None], [False, True], [1, 0]),
+            ([1, None], [False, True], [np.inf, 2]),
+        ]:
+            with self.subTest(counts=counts, mask=mask, population=population):
+                with self.assertRaises(ValueError):
+                    rate_bounds(counts, total=3, suppressed=mask, population=population)
+
+    def test_bounds_across_batches(self):
+        result = allocation_bounds(
+            [0, None, None], total=5001, suppressed=[False, True, True],
+            evaluate=lambda rows: {"first": rows[:, 1]},
+        )
+        self.assertEqual(result.n_allocations, 5000)
+        self.assertEqual(result.bounds["first"], (1, 5000))
+
+    def test_gini_against_pairwise_differences(self):
+        population = np.array([10, 1, 5, 3])
+        values = []
+        for a in range(1, 8):
+            for b in range(1, 8 - a):
+                rates = np.array([7, a, b, 8 - a - b]) / population
+                diff = np.abs(rates[:, None] - rates).sum()
+                values.append(diff / (2 * len(rates) * rates.sum()))
+        result = rate_bounds(
+            [7, None, None, None], total=15, population=population,
+            suppressed=[False, True, True, True],
+        )
+        self.assertEqual(result.n_allocations, len(values))
+        np.testing.assert_allclose(result.bounds["gini"], [min(values), max(values)])
+
 
 if __name__ == "__main__":
     unittest.main()

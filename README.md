@@ -23,17 +23,17 @@ Note that secondary suppression can hide counts at or above the reporting thresh
 
 Consider event counts for six fictional areas. In this example, positive counts of 5 or less are suppressed and zero counts are published.
 
-![Figure 1. The published counts for areas A–D sum to 39, out of 44 in total. The remaining five events give four possible pairs for areas E and F.](figures/suppressed-rate-bounds.png)
+![Figure 1. The published counts for areas A–D sum to 39, out of 44 in total. The remaining five events give four possible pairs for areas E and F.](https://raw.githubusercontent.com/tanimurajun/suppressed-table-bounds/main/figures/suppressed-rate-bounds.png)
 
 In Figure 1, the published counts sum to 39, leaving 5 events across areas E and F. The possible pairs are (1, 4), (2, 3), (3, 2), and (4, 1). The pair (1, 1) adds up to 2 and is therefore incompatible with the published total.
 
-In this example, we calculate the Gini coefficient of the area-level rates, giving each area equal weight. The lowest Gini is **0.116**, from (2, 3), and the highest is **0.243**, from (4, 1), both rounded. These are called **sharp bounds** because at least one case consistent with the published table attains each endpoint. The Python function `rate_metrics` computes the Gini coefficient. [Implementation](suppressed_table_bounds.py)
+In this example, we calculate the Gini coefficient of the area-level rates, giving each area equal weight. The lowest Gini is **0.116**, from (2, 3), and the highest is **0.243**, from (4, 1), both rounded. These are called **sharp bounds** because at least one case consistent with the published table attains each endpoint. The Python function `rate_metrics` computes the Gini coefficient. [Implementation](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/suppressed_table_bounds.py)
 
 ## Other measures
 
 The same cases can be evaluated with other measures (Figure 2).
 
-![Figure 2. The same four cases give bounds of 0.116–0.243 for Gini, 1.57–2.80 for P90/P10, 0.211–0.446 for the coefficient of variation, and 2.00–8.00 for the upper-to-lower quintile ratio.](figures/metric-comparison.png)
+![Figure 2. The same four cases give bounds of 0.116–0.243 for Gini, 1.57–2.80 for P90/P10, 0.211–0.446 for the coefficient of variation, and 2.00–8.00 for the upper-to-lower quintile ratio.](https://raw.githubusercontent.com/tanimurajun/suppressed-table-bounds/main/figures/metric-comparison.png)
 
 - **P90/P10** divides the 90th percentile of the rates by the 10th percentile.
 - **Coefficient of variation** divides the population standard deviation by the mean.
@@ -41,11 +41,15 @@ The same cases can be evaluated with other measures (Figure 2).
 
 ## Installation
 
-The package requires Python 3.10 or later and NumPy 1.22 or later. From the directory containing `pyproject.toml`, run the following command. Pip installs NumPy if needed. [Package requirements](pyproject.toml)
+The package requires Python 3.10 or later and NumPy 1.22 or later. Pip installs NumPy if needed. [Package requirements](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/pyproject.toml)
+
+Once the package is available on PyPI, install it with
 
 ```sh
-python -m pip install .
+python -m pip install suppressed-table-bounds
 ```
+
+To install from a local copy of the repository, run `python -m pip install .` in the directory containing `pyproject.toml`.
 
 ## Usage
 
@@ -113,6 +117,20 @@ Here, `allocation_bounds` passes the completed tables to `evaluate_gini`, which 
 
 The resulting bounds (0.116–0.243) agree with those obtained using `rate_bounds`.
 
+## Computational cost
+
+Suppose the counts in *c* suppressed cells (*c* ≥ 1) sum to *R*. The number of possible tables is
+
+*K* = <sub>R−1</sub>C<sub>c−1</sub> = (*R* − 1)! / [(*c* − 1)! (*R* − *c*)!].
+
+For *n* areas, `rate_bounds` evaluates all *K* tables in O(*K n* log *n*) time on average. It stops before enumeration if *K* exceeds 5,000,000.
+
+If only the upper bound of the Gini coefficient is of interest, at most *c* tables need to be evaluated ([PySAL PR #128](https://github.com/pysal/inequality/pull/128#issuecomment-7818011276)). Each table assigns *R* − *c* + 1 counts to a different suppressed cell and one count to each of the others. This reduces the average computation time to O(*c n* log *n*).
+
+For the lower bound, an even split (up to a difference of one count) suffices when the suppressed areas have equal populations. This need not hold when populations differ.
+
+Extending the lower-bound method to unequal populations requires further work. Neither refinement has been implemented.
+
 ## Related software
 
 We thank the PySAL developers for the `inequality` package. Its implementation of the Gini coefficient served as a reference for this project.
@@ -124,6 +142,10 @@ Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Pytho
 ## Related application and code
 
 We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
+
+## License
+
+[BSD 3-Clause License](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/LICENSE) © 2026 Jun Tanimura.
 
 ## AI assistance
 
