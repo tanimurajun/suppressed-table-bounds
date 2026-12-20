@@ -113,10 +113,6 @@ Here, `allocation_bounds` passes the completed tables to `evaluate_gini`, which 
 
 The resulting bounds (0.116–0.243) agree with those obtained using `rate_bounds`.
 
-## Related application and code
-
-We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
-
 ## Related software
 
 We thank the PySAL developers for the `inequality` package. Its implementation of the Gini coefficient served as a reference for this project.
@@ -124,6 +120,10 @@ We thank the PySAL developers for the `inequality` package. Its implementation o
 [PySAL repository](https://github.com/pysal/pysal) · [PySAL `inequality` repository](https://github.com/pysal/inequality)
 
 Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Python Library of Spatial Analytical Methods. In M. M. Fischer & A. Getis (Eds.), *Handbook of Applied Spatial Analysis* (pp. 175–193). Springer. [Chapter DOI](https://doi.org/10.1007/978-3-642-03647-7_11)
+
+## Related application and code
+
+We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
 
 ## AI assistance
 
