@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this package in your research, please consider citing the version you used or acknowledging the software."
+type: software
+title: "suppressed-table-bounds"
+version: "0.1.1"
+date-released: "2026-12-28"
+authors:
+  - family-names: Tanimura
+    given-names: Jun
+    affiliation: "Department of Neurology, Aizawa Hospital, Matsumoto, Japan"
+    orcid: "https://orcid.org/0000-0003-4246-0999"
+abstract: "This Python package computes bounds for the Gini coefficient, P90/P10, the coefficient of variation, and the upper-to-lower quintile ratio in tables with suppressed counts."
+repository-code: "https://github.com/tanimurajun/suppressed-table-bounds"
+keywords:
+  - Python
+  - inequality
+  - dispersion
+  - suppressed counts
+  - partial identification
+license: BSD-3-Clause

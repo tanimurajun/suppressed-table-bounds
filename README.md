@@ -1,6 +1,8 @@
 # Bounds for inequality metrics from tabular data with suppressed counts
 
 [![PyPI version](https://img.shields.io/pypi/v/suppressed-table-bounds)](https://pypi.org/project/suppressed-table-bounds/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/suppressed-table-bounds/)
+[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-green)](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/LICENSE)
 
 Public statistical tables may contain suppressed cells. When those cells affect a summary statistic, it can be useful to report the range of values consistent with the published data.
 
@@ -144,6 +146,10 @@ Rey, S. J., & Anselin, L. (2010, first published online in 2009). PySAL: A Pytho
 ## Related application and code
 
 We used this approach to describe the geographic distribution of health insurance billing rates from tables with suppressed counts in Japan's NDB Open Data. The study is described in the preprint, and the analysis code is archived in Harvard Dataverse. [Study preprint](https://doi.org/10.64898/2026.09.14.26362780) · [Archived study code and data](https://doi.org/10.7910/DVN/FJNBCK)
+
+## Citation
+
+If you use this package in your research, please consider citing the version you used or acknowledging the software. See [CITATION.cff](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/CITATION.cff) for citation details.
 
 ## License
 
