@@ -3,6 +3,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/suppressed-table-bounds)](https://pypi.org/project/suppressed-table-bounds/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/suppressed-table-bounds/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-green)](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/github/1493187473.svg)](https://doi.org/10.5281/zenodo.25731157)
 
 Public statistical tables may contain suppressed cells. When those cells affect a summary statistic, it can be useful to report the range of values consistent with the published data.
 
@@ -150,6 +151,8 @@ We used this approach to describe the geographic distribution of health insuranc
 ## Citation
 
 If you use this package in your research, please consider citing the version you used or acknowledging the software. See [CITATION.cff](https://github.com/tanimurajun/suppressed-table-bounds/blob/main/CITATION.cff) for citation details.
+
+Tanimura, J. (2026). *suppressed-table-bounds* (v0.1.1) [Software]. Zenodo. [https://doi.org/10.5281/zenodo.25731158](https://doi.org/10.5281/zenodo.25731158)
 
 ## License
 

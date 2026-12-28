@@ -3,6 +3,7 @@ message: "If you use this package in your research, please consider citing the v
 type: software
 title: "suppressed-table-bounds"
 version: "0.1.1"
+doi: "10.5281/zenodo.25731158"
 date-released: "2026-12-28"
 authors:
   - family-names: Tanimura
